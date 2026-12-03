@@ -168,6 +168,14 @@ expect() {
     exit 1
   fi
 }
+expect_contains() {
+  if [[ "$2" != *"$3"* ]]; then
+    echo "  FAIL: $1"
+    echo "  Expected to contain: $3"
+    echo "  Got:                 $2"
+    exit 1
+  fi
+}
 expect_fail() {
   if helm template test-release "$CHART_DIR" "${@:2}" >/dev/null 2>&1; then
     echo "  FAIL: rendered although $1"
@@ -197,6 +205,61 @@ expect_fail "lifecycle and preStopSleepSeconds are both set" -f "$TEST_DIR/value
 helm template test-release "$CHART_DIR" --set-json 'lifecycle={"postStart":{"exec":{"command":["true"]}}}' >/dev/null
 expect_fail "lifecycle.preStop has no explicit terminationGracePeriodSeconds" -f "$TEST_DIR/values-pod-extensions.yaml" --set terminationGracePeriodSeconds=null
 echo "  lifecycle, extraContainers, shareProcessNamespace, automountServiceAccountToken and service.exposeMetrics render as set, and only when set"
+
+echo ""
+echo "==> Validating load balancer settings..."
+load_balancer_manifests=$(helm template test-release "$CHART_DIR" -f "$TEST_DIR/values-load-balancer.yaml")
+load_balancer_config=$(echo "$load_balancer_manifests" \
+  | yq -r 'select(.kind == "ConfigMap" and .metadata.name == "test-release-pgdog") | .data["pgdog.toml"]')
+load_balancer_users=$(echo "$load_balancer_manifests" \
+  | yq -r 'select(.kind == "Secret" and .metadata.name == "test-release-pgdog") | .data["users.toml"]' \
+  | base64 -d | sed '/^$/d')
+
+expect_contains "pgdog.toml has the load_balancer tables" "$load_balancer_config" '[load_balancer]
+lsn_fallback = "error"
+[load_balancer.lsn_wait]
+enabled = true
+timeout = 2000
+interval = 20'
+
+expect "users.toml keeps each load_balancer table under its user" "$load_balancer_users" '[[users]]
+name = "app"
+database = "primary"
+password = "app_password"
+[users.load_balancer]
+[users.load_balancer.lsn_wait]
+enabled = false
+timeout = 300
+[[users]]
+name = "reporting"
+database = "primary"
+password = "reporting_password"
+[users.load_balancer]
+lsn_fallback = "primary"
+[[users]]
+name = "batch"
+database = "primary"
+password = "batch_password"
+[users.load_balancer]
+lsn_fallback = "error"
+[users.load_balancer.lsn_wait]
+enabled = true
+timeout = 500
+interval = 5
+[[users]]
+name = "plain"
+database = "primary"
+password = "plain_password"'
+
+default_manifests=$(helm template test-release "$CHART_DIR" -f "$TEST_DIR/values-default.yaml")
+default_users=$(echo "$default_manifests" \
+  | yq -r 'select(.kind == "Secret" and .metadata.name == "test-release-pgdog") | .data["users.toml"]' \
+  | base64 -d)
+if grep -qF 'load_balancer' <<<"$default_manifests$default_users"; then
+  echo "  FAIL: load_balancer rendered without loadBalancer values"
+  exit 1
+fi
+echo "  load_balancer renders in pgdog.toml and users.toml, and only when set"
 
 echo ""
 echo "==> All tests passed!"

@@ -1,0 +1,39 @@
+lsnCheckDelay: 0
+
+loadBalancer:
+  lsnFallback: error
+  lsnWait:
+    enabled: true
+    timeout: 2000
+    interval: 20
+
+databases:
+  - name: primary
+    host: postgres.example.com
+    port: 5432
+
+users:
+  - name: app
+    database: primary
+    password: app_password
+    loadBalancer:
+      lsnWait:
+        enabled: false
+        timeout: 300
+  - name: reporting
+    database: primary
+    password: reporting_password
+    loadBalancer:
+      lsnFallback: primary
+  - name: batch
+    database: primary
+    password: batch_password
+    loadBalancer:
+      lsnFallback: error
+      lsnWait:
+        enabled: true
+        timeout: 500
+        interval: 5
+  - name: plain
+    database: primary
+    password: plain_password
