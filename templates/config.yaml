@@ -536,6 +536,10 @@ data:
         {{- end }}
         {{- end }}
 
+        {{- with .Values.loadBalancer }}
+        {{- include "pgdog.loadBalancer" (dict "section" "load_balancer" "values" .) | nindent 8 }}
+        {{- end }}
+
         {{- if .Values.adminPassword }}
         [admin]
         password = {{ .Values.adminPassword | quote }}

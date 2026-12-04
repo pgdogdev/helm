@@ -119,6 +119,25 @@ Call as: include "pgdog.flexlist" .values
 [{{- range $i, $v := . }}{{ if $i }}, {{ end }}{{ include "pgdog.flexval" $v }}{{- end }}]
 {{- end -}}
 
+{{- define "pgdog.loadBalancer" -}}
+[{{ .section }}]
+{{- if hasKey .values "lsnFallback" }}
+lsn_fallback = {{ .values.lsnFallback | quote }}
+{{- end }}
+{{- with .values.lsnWait }}
+[{{ $.section }}.lsn_wait]
+{{- if hasKey . "enabled" }}
+enabled = {{ .enabled }}
+{{- end }}
+{{- if hasKey . "timeout" }}
+timeout = {{ include "pgdog.intval" .timeout }}
+{{- end }}
+{{- if hasKey . "interval" }}
+interval = {{ include "pgdog.intval" .interval }}
+{{- end }}
+{{- end }}
+{{- end -}}
+
 {{/*
 Render a resources block, omitting CPU limits when noCpuLimits is true.
 Call as: include "pgdog.resources" (dict "resources" .Values.resources "noCpuLimits" .Values.noCpuLimits)
