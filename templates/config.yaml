@@ -138,6 +138,12 @@ data:
         {{- if hasKey .Values "preparedStatementsLimit" }}
         prepared_statements_limit =   {{ include "pgdog.intval" .Values.preparedStatementsLimit }}
         {{- end}}
+        {{- if hasKey .Values "preparedStatementsTtl" }}
+        prepared_statements_ttl   =   {{ include "pgdog.intval" .Values.preparedStatementsTtl }}
+        {{- end }}
+        {{- if hasKey .Values "preparedStatementsTtlJitter" }}
+        prepared_statements_ttl_jitter = {{ include "pgdog.intval" .Values.preparedStatementsTtlJitter }}
+        {{- end }}
         {{- if hasKey .Values "queryCacheLimit" }}
         query_cache_limit         =   {{ include "pgdog.intval" .Values.queryCacheLimit }}
         {{- end }}
