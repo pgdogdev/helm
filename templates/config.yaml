@@ -337,12 +337,6 @@ data:
         {{- if hasKey . "password" }}
         password = {{ .password | quote }}
         {{- end }}
-        {{- if hasKey . "poolSize" }}
-        pool_size = {{ include "pgdog.intval" .poolSize }}
-        {{- end }}
-        {{- if hasKey . "minPoolSize" }}
-        min_pool_size = {{ include "pgdog.intval" .minPoolSize }}
-        {{- end }}
         {{- if hasKey . "poolerMode" }}
         pooler_mode = {{ .poolerMode | quote }}
         {{- end }}
@@ -364,14 +358,8 @@ data:
         {{- if hasKey . "reshardingOnly" }}
         resharding_only = {{ .reshardingOnly }}
         {{- end }}
-        {{- if hasKey . "labels" }}
-        labels = [{{ range $i, $label := .labels }}{{ if $i }}, {{ end }}{{ $label | quote }}{{ end }}]
-        {{- end }}
-        {{- if hasKey . "labelRequired" }}
-        label_required = {{ .labelRequired }}
-        {{- end }}
-        {{- if hasKey . "lbWeight" }}
-        lb_weight = {{ include "pgdog.intval" .lbWeight }}
+        {{- with include "pgdog.databaseOverrides" . }}
+        {{- . | trim | nindent 8 }}
         {{- end }}
         {{- if .tlsServerCertificate }}
         tls_server_certificate = {{ .tlsServerCertificate | quote }}
@@ -489,6 +477,15 @@ data:
         name = {{ .name | quote }}
         {{- if hasKey . "replicasOnly" }}
         replicas_only = {{ .replicasOnly }}
+        {{- end }}
+        {{- range .overrides }}
+        [[autodiscovery.databases.overrides]]
+        [autodiscovery.databases.overrides.match]
+        server_id = {{ required "autodiscovery override requires match.serverId" (dig "match" "serverId" nil .) | quote }}
+        [autodiscovery.databases.overrides.database]
+        {{- with include "pgdog.databaseOverrides" (required "autodiscovery override requires database" .database) }}
+        {{- . | trim | nindent 8 }}
+        {{- end }}
         {{- end }}
         {{- end }}
         {{- end }}

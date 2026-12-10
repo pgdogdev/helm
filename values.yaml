@@ -309,6 +309,22 @@ loadBalancingStrategy: round_robin
 # by label. Set labelRequired to true to exclude it from unlabeled reads.
 databases: []
 
+# Set loadBalancingStrategy to weighted_round_robin to distribute reads
+# according to lbWeight (0–255). For each discovered Aurora instance, PgDog
+# applies the first override whose serverId glob matches its instance identifier.
+# loadBalancingStrategy: weighted_round_robin
+# autodiscovery:
+#   enabled: true
+#   databases:
+#     - name: primary
+#       replicasOnly: true
+#       overrides:
+#         - match:
+#             serverId: "*-small-*"
+#           database:
+#             lbWeight: 64
+#             # Optional settings: labels, labelRequired, poolSize, minPoolSize.
+
 # users contains the list of user entries in users.toml
 # Supports all arguments from users.toml. Arguments are named in
 # camelCase format.
