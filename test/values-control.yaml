@@ -4,6 +4,7 @@ control:
   required: true
   endpoint: "wss://control.example.com/ws"
   token: "test-token-12345"
+  deploymentName: "production-us-west"
   metricsInterval: 2000
   statsInterval: 10000
   activeQueriesInterval: 5000

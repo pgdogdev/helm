@@ -707,6 +707,8 @@ control:
   endpoint: ""
   # token is the authentication token. Leave empty to use PGDOG_CONTROL_TOKEN.
   token: ""
+  # Optional name that identifies this deployment in the control plane.
+  deploymentName: ""
   # Inject the endpoint/token from existing Secrets in the same namespace.
   # Inline endpoint/token values take precedence. Requires a PgDog EE version
   # that supports PGDOG_CONTROL_ENDPOINT and PGDOG_CONTROL_TOKEN.

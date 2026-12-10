@@ -618,6 +618,9 @@ data:
         {{- if .token }}
         token = {{ .token | quote }}
         {{- end }}
+        {{- with .deploymentName }}
+        deployment_name = {{ . | quote }}
+        {{- end }}
         {{- if hasKey . "metricsInterval" }}
         metrics_interval = {{ include "pgdog.intval" .metricsInterval }}
         {{- end }}
