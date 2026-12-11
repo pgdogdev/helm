@@ -261,5 +261,29 @@ if grep -qF 'load_balancer' <<<"$default_manifests$default_users"; then
 fi
 echo "  load_balancer renders in pgdog.toml and users.toml, and only when set"
 
+# Validate prepared statement TTL settings render into pgdog.toml, and only when set
+echo ""
+echo "==> Validating prepared statement TTL settings..."
+ps_config=$(helm template test-release "$CHART_DIR" -f "$TEST_DIR/values-full.yaml" \
+  | yq -r 'select(.kind == "ConfigMap" and .metadata.name == "test-release-pgdog") | .data["pgdog.toml"]')
+
+for expected in \
+  'prepared_statements_ttl[[:space:]]*=[[:space:]]*300000' \
+  'prepared_statements_ttl_jitter[[:space:]]*=[[:space:]]*30000'; do
+  if ! grep -qE "$expected" <<<"$ps_config"; then
+    echo "  FAIL: pgdog.toml is missing: $expected"
+    echo "  Got: $ps_config"
+    exit 1
+  fi
+done
+
+default_config=$(helm template test-release "$CHART_DIR" -f "$TEST_DIR/values-default.yaml" \
+  | yq -r 'select(.kind == "ConfigMap" and .metadata.name == "test-release-pgdog") | .data["pgdog.toml"]')
+if grep -q 'prepared_statements_ttl' <<<"$default_config"; then
+  echo "  FAIL: prepared_statements_ttl rendered without preparedStatementsTtl values"
+  exit 1
+fi
+echo "  prepared_statements_ttl and jitter render in pgdog.toml, and only when set"
+
 echo ""
 echo "==> All tests passed!"

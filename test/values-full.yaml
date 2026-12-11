@@ -17,6 +17,8 @@ readWriteStrategy: conservative
 readWriteSplit: include_primary
 preparedStatements: extended
 preparedStatementsLimit: 1000
+preparedStatementsTtl: 300_000
+preparedStatementsTtlJitter: 30_000
 queryCacheLimit: 500
 passthroughAuth: disabled
 connectAttempts: 2
