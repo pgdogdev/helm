@@ -702,6 +702,18 @@ grafanaRemoteWrite:
 #     regexSizeLimit: 1048576  # bytes of compiled regex memory
 #     maxUnitLength: 128      # bytes in a recorded unit
 
+# Query audits (PgDog EE). The file backend writes audits.ndjson inside path.
+# With auditing enabled and path empty, each pod gets an emptyDir mounted at
+# /tmp/pgdog-audits. Its records are discarded when the pod is removed.
+# A sidecar can share the volume by mounting "audits" with readOnly: false.
+# Set path to an existing writable directory to manage storage yourself.
+# audits:
+#   enabled: false
+#   path: ""
+#   backend: file
+#   rotateBytes: 4194304  # rotate after 4 MiB
+#   queueSize: 1024       # maximum number of queued records
+
 # Query stats (PgDog EE)
 queryStats:
   # enabled enables pgdog query stats (EE version only)

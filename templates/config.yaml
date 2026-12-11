@@ -572,6 +572,25 @@ data:
         {{- end }}
         {{- end }}
 
+        {{- with .Values.audits }}
+        [audits]
+        {{- if hasKey . "enabled" }}
+        enabled = {{ .enabled }}
+        {{- end }}
+        {{- with .backend }}
+        backend = {{ . | quote }}
+        {{- end }}
+        {{- if or .enabled .path }}
+        path = {{ .path | default "/tmp/pgdog-audits" | quote }}
+        {{- end }}
+        {{- if hasKey . "rotateBytes" }}
+        rotate_bytes = {{ include "pgdog.intval" .rotateBytes }}
+        {{- end }}
+        {{- if hasKey . "queueSize" }}
+        queue_size = {{ include "pgdog.intval" .queueSize }}
+        {{- end }}
+        {{- end }}
+
         {{- with .Values.queryStats }}
         {{- if .enabled }}
         [query_stats]

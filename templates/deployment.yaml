@@ -1,3 +1,5 @@
+{{- $audits := .Values.audits | default dict -}}
+{{- $mountAudits := and $audits.enabled (not $audits.path) -}}
 apiVersion: apps/v1
 {{- if .Values.statefulSet.enabled }}
 kind: StatefulSet
@@ -199,6 +201,11 @@ spec:
               mountPath: /etc/pgdog
             - name: users
               mountPath: /etc/secrets/pgdog
+            {{- if $mountAudits }}
+            - name: audits
+              mountPath: /tmp/pgdog-audits
+              readOnly: false
+            {{- end }}
             {{- if and .Values.statefulSet.enabled .Values.statefulSet.walPvc.enabled }}
             - name: wal
               mountPath: /var/lib/pgdog
@@ -290,6 +297,10 @@ spec:
         - name: prom
           configMap:
             name: {{ include "pgdog.fullname" . }}-prom
+        {{- if $mountAudits }}
+        - name: audits
+          emptyDir: {}
+        {{- end }}
         {{- if .Values.tlsGenerateSelfSignedCert }}
         - name: tls
           secret:
