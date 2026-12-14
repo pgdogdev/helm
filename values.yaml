@@ -297,6 +297,21 @@ loadBalancingStrategy: round_robin
 # Defaults to 0 (no jitter).
 # serverLifetimeJitter: 0
 
+# preparedStatementsTtl is the maximum time (in milliseconds) a prepared
+# statement may stay prepared on a server connection. Expired statements are
+# closed and prepared again on next use, which lets PostgreSQL replace stale
+# execution plans. Omit or set to 0 to disable expiration.
+# Disabled by default.
+# preparedStatementsTtl: 300000
+
+# preparedStatementsTtlJitter is the maximum random adjustment (in
+# milliseconds) applied to preparedStatementsTtl per statement. Each statement
+# expires between [ttl - jitter, ttl + jitter] after it is prepared, which
+# spreads out re-preparation. Capped at ttl - 1. Set to 0 to disable jitter.
+# Has no effect when preparedStatementsTtl is unset or 0.
+# Defaults to 30000 (30s).
+# preparedStatementsTtlJitter: 30000
+
 # Admin password
 # adminPassword: change-me
 
