@@ -458,6 +458,9 @@ service:
   # routed (Cluster or Local).
   # see https://kubernetes.io/docs/reference/networking/virtual-ips/#internal-traffic-policy for more details.
   internalTrafficPolicy: ""
+  # sessionAffinity can be ClientIP or None. Leave empty to use the Kubernetes default.
+  # ClientIP helps route a separate query cancellation connection to the same PgDog pod.
+  sessionAffinity: ""
   # loadBalancerIP pins a LoadBalancer service to a pre-reserved IP.
   # Support depends on the cloud provider.
   # see https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer for more details.
