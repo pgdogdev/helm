@@ -1,5 +1,6 @@
 # Test externalTrafficPolicy / internalTrafficPolicy rendering
 service:
   type: LoadBalancer
+  sessionAffinity: ClientIP
   externalTrafficPolicy: Local
   internalTrafficPolicy: Cluster

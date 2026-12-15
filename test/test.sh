@@ -193,6 +193,11 @@ expect "automountServiceAccountToken true renders" "$(pod_spec "$TEST_DIR/values
 expect "extraContainers follow the prometheus sidecar" "$(pod_spec "$TEST_DIR/values-pod-extensions.yaml" --set prometheusPort=9091 | yq -o=json -I=0 .containers)" \
   '["pgdog","prom","reloader"]'
 
+expect "sessionAffinity is omitted by default" \
+  "$(helm template test-release "$CHART_DIR" -s templates/service.yaml | yq '.spec | has("sessionAffinity")')" 'false'
+expect "sessionAffinity renders as set" \
+  "$(helm template test-release "$CHART_DIR" -s templates/service.yaml -f "$TEST_DIR/values-traffic-policy.yaml" | yq '.spec.sessionAffinity')" 'ClientIP'
+
 expect "exposeMetrics false drops the metrics port" "$(service_ports "$TEST_DIR/values-pod-extensions.yaml")" '["pgdog"]'
 expect "metrics port is on the Service by default" "$(service_ports "$TEST_DIR/values-default.yaml")" '["pgdog","openmetrics"]'
 # helm upgrade --reuse-values keeps the old release's values, which lack the key.
