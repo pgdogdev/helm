@@ -1,0 +1,10 @@
+proxyProtocol:
+  enabled: true
+  tlv:
+    "0x02": application_name
+    "0xEA": pgdog.endpoint
+
+databases:
+  - name: primary
+    host: postgres.example.com
+    port: 5432

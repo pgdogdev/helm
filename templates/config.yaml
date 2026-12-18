@@ -591,6 +591,19 @@ data:
         {{- end }}
         {{- end }}
 
+        {{- with .Values.proxyProtocol }}
+        [proxy_protocol]
+        {{- if hasKey . "enabled" }}
+        enabled = {{ .enabled }}
+        {{- end }}
+        {{- with .tlv }}
+        [proxy_protocol.tlv]
+        {{- range $code, $variable := . }}
+        {{ $code | quote }} = {{ $variable | quote }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
+
         {{- with .Values.queryStats }}
         {{- if .enabled }}
         [query_stats]
