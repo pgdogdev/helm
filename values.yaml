@@ -714,6 +714,16 @@ grafanaRemoteWrite:
 #   rotateBytes: 4194304  # rotate after 4 MiB
 #   queueSize: 1024       # maximum number of queued records
 
+# PROXY protocol v2 settings for incoming connections. Enable only when all
+# connections come from a trusted proxy that sends a PROXY protocol v2 header
+# before the PostgreSQL startup message. tlv maps hexadecimal TLV codes to
+# PgDog session variables.
+# proxyProtocol:
+#   enabled: true
+#   tlv:
+#     "0x02": application_name
+#     "0xEA": pgdog.endpoint
+
 # Query stats (PgDog EE)
 queryStats:
   # enabled enables pgdog query stats (EE version only)
