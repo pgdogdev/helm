@@ -1,0 +1,5 @@
+audits:
+  enabled: true
+  backend: file
+  rotateBytes: 16777216
+  queueSize: 2048

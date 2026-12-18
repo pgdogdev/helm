@@ -97,6 +97,25 @@ as scientific notation (e.g. 8.64e+07). TOML rejects this.
 {{- if kindIs "string" . -}}{{ . }}{{- else -}}{{ int64 . }}{{- end -}}
 {{- end -}}
 
+{{/* Database settings accepted by both static databases and autodiscovery overrides. */}}
+{{- define "pgdog.databaseOverrides" -}}
+{{- if hasKey . "lbWeight" }}
+lb_weight = {{ include "pgdog.intval" .lbWeight }}
+{{- end }}
+{{- if hasKey . "labels" }}
+labels = [{{ range $i, $label := .labels }}{{ if $i }}, {{ end }}{{ $label | quote }}{{ end }}]
+{{- end }}
+{{- if hasKey . "labelRequired" }}
+label_required = {{ .labelRequired }}
+{{- end }}
+{{- if hasKey . "poolSize" }}
+pool_size = {{ include "pgdog.intval" .poolSize }}
+{{- end }}
+{{- if hasKey . "minPoolSize" }}
+min_pool_size = {{ include "pgdog.intval" .minPoolSize }}
+{{- end }}
+{{- end -}}
+
 {{/*
 Render a single FlexibleType value (integer | uuid | string) as a TOML literal.
 pgdog's FlexibleType accepts integers, UUIDs and strings. Numbers must render as
@@ -117,6 +136,25 @@ Call as: include "pgdog.flexlist" .values
 */}}
 {{- define "pgdog.flexlist" -}}
 [{{- range $i, $v := . }}{{ if $i }}, {{ end }}{{ include "pgdog.flexval" $v }}{{- end }}]
+{{- end -}}
+
+{{- define "pgdog.loadBalancer" -}}
+[{{ .section }}]
+{{- if hasKey .values "lsnFallback" }}
+lsn_fallback = {{ .values.lsnFallback | quote }}
+{{- end }}
+{{- with .values.lsnWait }}
+[{{ $.section }}.lsn_wait]
+{{- if hasKey . "enabled" }}
+enabled = {{ .enabled }}
+{{- end }}
+{{- if hasKey . "timeout" }}
+timeout = {{ include "pgdog.intval" .timeout }}
+{{- end }}
+{{- if hasKey . "interval" }}
+interval = {{ include "pgdog.intval" .interval }}
+{{- end }}
+{{- end }}
 {{- end -}}
 
 {{/*

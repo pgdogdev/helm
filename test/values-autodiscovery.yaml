@@ -1,3 +1,5 @@
+loadBalancingStrategy: weighted_round_robin
+
 autodiscovery:
   enabled: true
   checkInterval: 15000
@@ -6,10 +8,57 @@ autodiscovery:
   databases:
     - name: primary
       replicasOnly: true
+      overrides:
+        - match:
+            serverId: "*-small-*"
+          database:
+            lbWeight: 64
+            poolSize: 20
+            minPoolSize: 2
+            labels: [reporting, batch]
+            labelRequired: true
+        - match:
+            serverId: "*"
+          database:
+            lbWeight: 0
+            poolSize: 0
+            minPoolSize: 0
+            labels: []
+            labelRequired: false
     - name: analytics
+      replicasOnly: false
+      overrides:
+        - match:
+            serverId: "analytics-reader-1"
+          database:
+            lbWeight: 255
+        - match:
+            serverId: "analytics-reader-*"
+          database:
+            poolSize: 12
+        - match:
+            serverId: "*"
+          database: {}
+    - name: archive
+      overrides: []
+    - name: staging
 
 databases:
   - name: primary
     host: primary.example.com
+    lbWeight: 128
+    poolSize: 40
+    minPoolSize: 4
+    labels: [interactive, reporting]
+    labelRequired: true
   - name: analytics
     host: analytics.example.com
+    lbWeight: 0
+    poolSize: 0
+    minPoolSize: 0
+    labels: []
+    labelRequired: false
+  - name: archive
+    host: archive.example.com
+  - name: staging
+    host: staging.example.com
